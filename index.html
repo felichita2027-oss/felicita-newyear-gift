@@ -32,9 +32,9 @@ async function createPostcardFile(){
   const recipient=wrap($('to').value.trim(),32,325),sender=wrap($('from').value.trim(),32,325);
   // Вертикальная открытка: лицевая сторона сверху, оборот снизу.
   // Уменьшаем иллюстрацию пропорционально, чтобы оборот с индексом помещался
-  // в один экран телефона (стандартный экспорт — 1024×2048).
+  // в один экран телефона (стандартный экспорт — 1024×1920).
   const backHeight=Math.max(768,380+wish.length*wishLeading,550+(recipient.length+sender.length)*44);
-  const artHeight=1280,artWidth=Math.round(1024*artHeight/1536),artX=Math.round((1024-artWidth)/2);
+  const artHeight=1152,artWidth=Math.round(1024*artHeight/1536),artX=Math.round((1024-artWidth)/2);
   c.width=1024;c.height=artHeight+backHeight;
   ctx.fillStyle='#052536';ctx.fillRect(0,0,c.width,c.height);
   ctx.drawImage($('art'),artX,0,artWidth,artHeight);
