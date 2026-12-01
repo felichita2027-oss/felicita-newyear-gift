@@ -31,9 +31,9 @@ async function createPostcardFile(){
   const wishLeading=wishSize*1.35;
   const recipient=wrap($('to').value.trim(),32,325),sender=wrap($('from').value.trim(),32,325);
   const backHeight=Math.max(740,380+wish.length*wishLeading,550+(recipient.length+sender.length)*44);
-  c.height=1536+backHeight;ctx.drawImage($('art'),0,0,1024,1536);
-  ctx.save();ctx.translate(0,1536);
-  ctx.fillStyle='#faf6e9';ctx.fillRect(0,0,1024,backHeight);
+  c.width=2048;c.height=1536;ctx.drawImage($('art'),0,0,1024,1536);
+  ctx.save();ctx.translate(1024,0);
+  ctx.fillStyle='#faf6e9';ctx.fillRect(0,0,1024,1536);
   ctx.strokeStyle='#c9bfaa';ctx.lineWidth=1;ctx.strokeRect(18,18,988,backHeight-36);
   ctx.fillStyle='#5e655e';ctx.textBaseline='top';ctx.font='16px Georgia';ctx.fillText('НОВОГОДНЯЯ ПОЧТА',50,44);
   ctx.strokeStyle='#9c9d8b';ctx.beginPath();ctx.moveTo(550,145);ctx.lineTo(550,backHeight-52);ctx.stroke();
