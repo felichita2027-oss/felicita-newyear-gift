@@ -30,10 +30,16 @@ async function createPostcardFile(){
   while(wishSize>46 && wish.length*wishSize*1.35>386){wishSize--;wish=wrap(wishText,wishSize,470)}
   const wishLeading=wishSize*1.35;
   const recipient=wrap($('to').value.trim(),32,325),sender=wrap($('from').value.trim(),32,325);
-  const backHeight=Math.max(740,380+wish.length*wishLeading,550+(recipient.length+sender.length)*44);
-  c.width=2048;c.height=1536;ctx.drawImage($('art'),0,0,1024,1536);
-  ctx.save();ctx.translate(1024,0);
-  ctx.fillStyle='#faf6e9';ctx.fillRect(0,0,1024,1536);
+  // Вертикальная открытка: лицевая сторона сверху, оборот снизу.
+  // Уменьшаем иллюстрацию пропорционально, чтобы оборот с индексом помещался
+  // в один экран телефона (стандартный экспорт — 1024×2048).
+  const backHeight=Math.max(768,380+wish.length*wishLeading,550+(recipient.length+sender.length)*44);
+  const artHeight=1280,artWidth=Math.round(1024*artHeight/1536),artX=Math.round((1024-artWidth)/2);
+  c.width=1024;c.height=artHeight+backHeight;
+  ctx.fillStyle='#052536';ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage($('art'),artX,0,artWidth,artHeight);
+  ctx.save();ctx.translate(0,artHeight);
+  ctx.fillStyle='#faf6e9';ctx.fillRect(0,0,1024,backHeight);
   ctx.strokeStyle='#c9bfaa';ctx.lineWidth=1;ctx.strokeRect(18,18,988,backHeight-36);
   ctx.fillStyle='#5e655e';ctx.textBaseline='top';ctx.font='16px Georgia';ctx.fillText('НОВОГОДНЯЯ ПОЧТА',50,44);
   ctx.strokeStyle='#9c9d8b';ctx.beginPath();ctx.moveTo(550,145);ctx.lineTo(550,backHeight-52);ctx.stroke();
