@@ -322,11 +322,15 @@ window.addEventListener('load',preparePostcard);
   function personalURL() {
     const base = publicBase();
     if (!base) return null;
-    base.hash = 'gift=' + utf8ToBase64(JSON.stringify(data()));
+    const gift = data();
+    if (!gift.to && !gift.from && gift.wish === defaultWish) {
+      return new URL('card.html', base).href;
+    }
+    base.hash = 'gift=' + utf8ToBase64(JSON.stringify(gift));
     return base.href;
   }
   function message() {
-    return 'Для вас — новогодняя открытка! ' + (el('from').value.trim() ? 'Отправитель: ' + el('from').value.trim() + '. ' : '') + 'Внутри — подарок от Стоматологической клиники Феличита. Откройте его!';
+    return 'Для тебя — немного новогодней сказки и подарок. Открой живую открытку!';
   }
   const fallback = el('share-dialog');
   function showFallback(url) {
@@ -345,7 +349,7 @@ window.addEventListener('load',preparePostcard);
   async function share() {
     const url = requireURL();
     if (!url) return;
-    await window.sharePostcard({ title: 'Новогодняя открытка', text: message() + '\n' + url });
+    await window.sharePostcard({ title: 'Новогодняя открытка', text: message(), url });
   }
   async function copy(url, status) {
     try {
@@ -383,7 +387,8 @@ window.addEventListener('load',preparePostcard);
     const params = new URLSearchParams(location.hash.slice(1));
     if (!params.has('gift')) return;
     try {
-      const gift = JSON.parse(fromBase64(params.get('gift')));
+      const encoded = params.get('gift');
+      const gift = encoded === '1' ? { v: 1, to: '', from: '', wish: defaultWish } : JSON.parse(fromBase64(encoded));
       if (!gift || gift.v !== 1) throw new Error('Invalid version');
       for (const [key, limit] of Object.entries(limits)) {
         if (typeof gift[key] !== 'string' || Array.from(gift[key]).length > limit) throw new Error('Invalid text');
