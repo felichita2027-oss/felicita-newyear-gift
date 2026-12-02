@@ -94,25 +94,35 @@ async function createPostcardFile(){
   const blob=await new Promise((resolve,reject)=>c.toBlob(value=>value?resolve(value):reject(new Error('JPEG export failed')),'image/jpeg',.97));
   return new File([blob],'Новогодняя открытка — Феличита.jpg',{type:'image/jpeg'});
 }
-let postcardFile=null,postcardRevision=0;
+let postcardFile=null,shareFile=null,postcardRevision=0;
+async function createShareCoverFile(){
+ await $('art').decode();
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ c.width=1024;c.height=1536;
+ ctx.fillStyle='#052536';ctx.fillRect(0,0,c.width,c.height);
+ ctx.drawImage($('art'),0,0,1024,1536);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(value=>value?resolve(value):reject(new Error('JPEG cover export failed')),'image/jpeg',.97));
+ return new File([blob],'Новогодняя открытка — обложка.jpg',{type:'image/jpeg'});
+}
 function downloadPostcard(file){
  const url=URL.createObjectURL(file),a=document.createElement('a');a.download=file.name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function preparePostcard(){
  const revision=++postcardRevision;
- postcardFile=null;$('share-gift').disabled=true;$('save').disabled=true;
+ postcardFile=null;shareFile=null;$('share-gift').disabled=true;$('save').disabled=true;
  try{
-  const file=await createPostcardFile();
+  const [file,cover]=await Promise.all([createPostcardFile(),createShareCoverFile()]);
   if(revision!==postcardRevision)return;
-  postcardFile=file;$('share-gift').disabled=false;$('save').disabled=false;$('status').textContent='';
+  postcardFile=file;shareFile=cover;$('share-gift').disabled=false;$('save').disabled=false;$('status').textContent='';
  }catch(error){if(revision===postcardRevision)$('status').textContent='Не удалось подготовить открытку. Обновите страницу и попробуйте ещё раз.';console.error(error)}
 }
 window.sharePostcard=async(details={})=>{
  if(!postcardFile)return;
- const file=postcardFile;
+ const file=details.shareFile||postcardFile;
+ const {shareFile: _shareFile, ...shareDetails}=details;
  try{
   if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-   await navigator.share({files:[file],...details});
+   await navigator.share({files:[file],...shareDetails});
    $('status').textContent='';return;
   }
  }catch(error){if(error.name==='AbortError')return;}
@@ -349,7 +359,7 @@ window.addEventListener('load',preparePostcard);
   async function share() {
     const url = requireURL();
     if (!url) return;
-    await window.sharePostcard({ title: 'Новогодняя открытка', text: message(), url });
+    await window.sharePostcard({ title: 'Новогодняя открытка', text: message(), url, shareFile });
   }
   async function copy(url, status) {
     try {
