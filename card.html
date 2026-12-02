@@ -715,3 +715,10 @@ body.recipient-mode .gift-button:not(.gift-opening):after{animation:unmissable-h
 @keyframes unmissable-halo-blink{0%,100%{opacity:.3;transform:scale(.88)}50%{opacity:1;transform:scale(1.16)}}
 @media(prefers-reduced-motion:reduce){body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,body.recipient-mode .gift-button:not(.gift-opening) .gift-box,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-label,body.recipient-mode .gift-button:not(.gift-opening) .gift-label,body:not(.recipient-mode) .gift-button:not(.gift-opening):after,body.recipient-mode .gift-button:not(.gift-opening):after{animation:none!important;filter:brightness(1.35) drop-shadow(0 0 15px #ffce77cc)}}
 </style>
+
+<style id="recipient-clean-intro">
+body.recipient-mode .magic-controls,
+body.recipient-mode .intro > .nostalgia-lead{display:none!important}
+body.recipient-mode .intro{border:0;background:none;box-shadow:none;padding:0}
+body.recipient-mode .intro h1{border-top:0;padding-top:0}
+</style>
