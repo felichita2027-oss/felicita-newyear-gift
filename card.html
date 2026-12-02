@@ -486,7 +486,7 @@ function closeSenderGift(focusEditor){document.getElementById('sender-gift').hid
 document.getElementById('sender-give').onclick=()=>closeSenderGift(true);
 document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
 </script><style id="interactive-postcard-style">.postcard-turn{display:none}
-.postcard-turn{display:block!important;position:static!important;transform:none!important;order:0;margin:0 auto 12px;white-space:normal!important;font:15px Georgia,serif;background:#153f4b;color:#ffe3a0;border-radius:30px;padding:10px 18px}
+body.recipient-mode .postcard-turn{display:block!important;position:static!important;transform:none!important;order:0;margin:0 auto 12px;white-space:normal!important;font:15px Georgia,serif;background:#153f4b;color:#ffe3a0;border-radius:30px;padding:10px 18px}
 .postcard-stage{width:100%;order:1;perspective:1400px}
 .postcard-rotor{position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.2,1)}
 .postcard-stage.is-reverse .postcard-rotor{transform:rotateY(180deg)}
@@ -515,15 +515,18 @@ document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
  function sync(){
   const recipient=document.body.classList.contains('recipient-mode');
   stage.style.display='';rotor.style.display='';
+  if(!recipient)stage.classList.remove('is-reverse');
+  turn.disabled=!recipient;
+  scene.style.cursor=recipient?'pointer':'';
   reverse.querySelector('.postcard-wish').textContent=document.getElementById('wish').value;
   reverse.querySelector('[data-post-to]').textContent=document.getElementById('to').value.trim()||'Родным и близким';
   reverse.querySelector('[data-post-from]').textContent=document.getElementById('from').value.trim()||'С теплом и заботой';
   const back=stage.classList.contains('is-reverse');
   turn.textContent=back?'Вернуть лицевую сторону ↻':'Перевернуть открытку · прочитать пожелание ↻';
   turn.setAttribute('aria-pressed',String(back));reverse.setAttribute('aria-hidden',String(!back));
-  document.querySelector('.magic-controls>span').textContent='Коснитесь открытки — прочитайте пожелание';
+  document.querySelector('.magic-controls>span').textContent=recipient?'Коснитесь открытки — прочитайте пожелание':'Коснитесь открытки — загадайте желание';
  }
- function flip(){stage.classList.toggle('is-reverse');sync()}
+ function flip(){if(!document.body.classList.contains('recipient-mode'))return;stage.classList.toggle('is-reverse');sync()}
  turn.addEventListener('click',flip);scene.addEventListener('click',flip);reverse.addEventListener('click',flip);
  for(const id of ['to','from','wish'])document.getElementById(id).addEventListener('input',sync);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
