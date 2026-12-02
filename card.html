@@ -461,7 +461,7 @@ window.addEventListener('load',preparePostcard);
       for (const key of Object.keys(limits)) el(key).value = gift[key];
       state.recipient = true;
       document.body.classList.add('recipient-mode');
-      introTitle.textContent = gift.to ? gift.to + ', для вас — подарок!' : 'Для вас — новогодний подарок!';
+      introTitle.textContent = 'Для вас — подарок!';
       introCopy.textContent = gift.from ? 'Отправитель: ' + gift.from + '. Откройте подарок — внутри тёплое поздравление и приглашение от Стоматологической клиники Феличита.' : 'Откройте подарок — внутри тёплое поздравление и приглашение от Стоматологической клиники Феличита.';
       el('open').querySelectorAll('span').forEach(span => {
         if (span.textContent.includes('Что подарить')) span.textContent = 'Открыть подарок';
