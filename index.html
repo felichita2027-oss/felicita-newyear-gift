@@ -508,7 +508,7 @@ document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
  const rotor=document.createElement('div');rotor.className='postcard-rotor';
  scene.before(stage);stage.append(rotor);rotor.append(scene);
  const reverse=document.createElement('section');reverse.className='postcard-reverse';reverse.setAttribute('aria-label','Оборот открытки');
- reverse.innerHTML='<div class="postcard-postmark"><span>НОВОГОДНЯЯ<br>ПОЧТА</span><span class="postcard-stamp">ФЕЛИЧИТА<br>2027</span></div><h2>С Новым годом!</h2><p class="postcard-wish"></p><div class="postcard-address"><small>Кому</small><div data-post-to></div><small>От кого</small><div data-post-from></div></div><div class="postcard-index" aria-label="Индекс 603000"><span>6</span><span>0</span><span>3</span><span>0</span><span>0</span><span>0</span></div><div class="postcard-index-label">ИНДЕКС</div>';
+ reverse.innerHTML='<div class="postcard-postmark"><span>НОВОГОДНЯЯ<br>ПОЧТА</span><span class="postcard-stamp">ФЕЛИЧИТА<br>2027</span></div><h2>С Новым годом!</h2><p class="postcard-wish"></p><div class="postcard-address"><small>Кому</small><div data-post-to></div><small>От кого</small><div data-post-from></div></div><div class="postcard-index" aria-label="Индекс 603000"><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="45,5 6,33 6,61 45,61 45,33 6,33"/></svg></span><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="6,5 45,5 45,61 6,61 6,5 45,61"/></svg></span><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="6,5 45,5 6,33 45,33 6,61"/></svg></span><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="6,5 45,5 45,61 6,61 6,5 45,61"/></svg></span><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="6,5 45,5 45,61 6,61 6,5 45,61"/></svg></span><span><svg viewBox="0 0 51 68" aria-hidden="true"><polyline points="6,5 45,5 45,61 6,61 6,5 45,61"/></svg></span></div><div class="postcard-index-label">ИНДЕКС</div>';
  rotor.append(reverse);
  const turn=document.createElement('button');turn.type='button';turn.className='postcard-turn';turn.setAttribute('aria-pressed','false');cover.prepend(turn);
  function sync(){
@@ -657,4 +657,13 @@ body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star{animation:g
 @keyframes gift-question-halo{0%,100%{opacity:.4;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
 .magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening):after,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer>span,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,body:not(.recipient-mode) .gift-button:not(.gift-opening):after,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer>span{animation:none}}
+</style>
+
+<style id="postal-angular-index">
+.postcard-index span{display:block;width:30px;height:42px;padding:0;flex:0 0 30px}
+.postcard-index svg{display:block;width:100%;height:100%;overflow:visible}
+.postcard-index polyline{fill:none;stroke:#354a41;stroke-width:2.8;stroke-linecap:square;stroke-linejoin:miter}
+.magic-controls button{display:none!important}
+.magic-controls{justify-content:center;text-align:center}
+.magic-controls span{max-width:none}
 </style>
