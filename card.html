@@ -726,3 +726,10 @@ const art=document.getElementById('art'),scene=art.closest('.magic-scene');
 if(!scene||scene.querySelector('.art-gift-beacon'))return;
 const light=document.createElement('img');light.src=art.currentSrc||art.src;light.alt='';light.setAttribute('aria-hidden','true');light.className='art-gift-beacon';scene.append(light);
 })();</script>
+
+<style id="gift-no-light-stripe">
+/* Keep the glow, but remove the sweep passing over the label. */
+body .gift-button .gift-shimmer,
+body .gift-button::before,
+body .gift-button .gift-box::after{display:none!important}
+</style>
