@@ -689,3 +689,15 @@ body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,body:not(.re
 </style>
 
 <style id="recipient-snow-control">body.recipient-mode .magic-controls button{display:none}</style>
+
+<style id="recipient-gift-motion">
+/* The recipient sees the same red gift cue; it remains independent of snow. */
+body.recipient-mode .gift-button:not(.gift-opening) .gift-box{background:linear-gradient(115deg,#b51437,#f34d62 45%,#a71132);animation:recipient-gift-pulse 1.8s ease-in-out infinite;animation-play-state:running}
+body.recipient-mode .gift-button:not(.gift-opening) .gift-label{background:linear-gradient(115deg,#ffe49a,#fff3c5,#ffd570);color:#5d1530;border-color:#fff5c9;text-shadow:none;box-shadow:0 0 18px #ffdc87aa;animation:recipient-label-light 1.8s ease-in-out infinite;animation-play-state:running}
+body.recipient-mode .gift-button:not(.gift-opening):after{display:block;inset:-22px;background:radial-gradient(ellipse,#ffda88a6,transparent 70%);animation:recipient-gift-halo 1.8s ease-in-out infinite;animation-play-state:running}
+body.recipient-mode .gift-button:not(.gift-opening) .gift-star{animation:gift-twinkle 1.8s ease-in-out infinite;animation-play-state:running}
+@keyframes recipient-gift-pulse{0%,100%{filter:brightness(1);box-shadow:inset 0 2px 8px #fff5,0 0 15px 2px #ffcc6380}50%{filter:brightness(1.28);box-shadow:inset 0 2px 8px #fff7,0 0 38px 9px #ffce7bcc}}
+@keyframes recipient-label-light{0%,100%{background:#f8d67b;box-shadow:0 0 7px #ffd66c88}50%{background:#fff9df;box-shadow:0 0 24px 5px #ffe199dd}}
+@keyframes recipient-gift-halo{0%,100%{opacity:.4;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){body.recipient-mode .gift-button:not(.gift-opening) .gift-box,body.recipient-mode .gift-button:not(.gift-opening) .gift-label,body.recipient-mode .gift-button:not(.gift-opening):after,body.recipient-mode .gift-button:not(.gift-opening) .gift-star{animation:none;filter:drop-shadow(0 0 12px #ffce77aa)}}
+</style>
