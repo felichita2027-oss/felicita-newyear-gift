@@ -645,3 +645,16 @@ body:not(.recipient-mode) .gift-opening .gift-lid{animation:gift-lid-soft-open 1
 @media(max-width:360px){#letter .recipient-offer,#letter .recipient-plan,#letter .recipient-rules{padding-left:18px;padding-right:18px}#letter #book,#letter .recipient-book-again{font-size:16px}}
 </style>
 <script>document.querySelector(".recipient-book-again").onclick=()=>document.getElementById("dialog").showModal();</script>
+
+<style id="bright-gift-question">
+body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box{background:linear-gradient(115deg,#b51437,#f34d62 45%,#a71132);animation:gift-question-pulse 1.8s ease-in-out infinite}
+body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-label{background:linear-gradient(115deg,#ffe49a,#fff3c5,#ffd570);color:#5d1530;border:1px solid #fff5c9;text-shadow:none;box-shadow:0 0 18px #ffdc87aa}
+body:not(.recipient-mode) .gift-button:not(.gift-opening):after{display:block;inset:-22px;background:radial-gradient(ellipse,#ffda88a6,transparent 70%);animation:gift-question-halo 1.8s ease-in-out infinite}
+body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer{display:block;z-index:5}
+body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer>span{animation:mobile-gift-shimmer 2.8s ease-in-out infinite}
+body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star{animation:gift-twinkle 1.8s ease-in-out infinite}
+@keyframes gift-question-pulse{0%,100%{filter:brightness(1);box-shadow:inset 0 2px 8px #fff5,0 0 15px 2px #ffcc6380}50%{filter:brightness(1.28);box-shadow:inset 0 2px 8px #fff7,0 0 38px 9px #ffce7bcc}}
+@keyframes gift-question-halo{0%,100%{opacity:.4;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
+.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening):after,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer>span,.magic-paused:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,body:not(.recipient-mode) .gift-button:not(.gift-opening):after,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-star,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-shimmer>span{animation:none}}
+</style>
