@@ -238,10 +238,10 @@ window.addEventListener('load',preparePostcard);
  const openLetter=gift.onclick;
  gift.onclick=()=>{
   if(gift.disabled)return;
-  gift.disabled=true;gift.classList.add('gift-opening');
+  gift.disabled=true;gift.scrollIntoView({block:'center',behavior:'instant'});gift.classList.add('gift-opening');
   const finish=()=>{if(!document.body.classList.contains('recipient-mode')){window.openSenderGift();gift.classList.remove('gift-opening');gift.disabled=false;return;}openLetter();gift.classList.remove('gift-opening');gift.disabled=false;const heading=document.getElementById('greeting');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
-  else setTimeout(finish,document.body.classList.contains('recipient-mode')?780:1150);
+  if(document.body.classList.contains('recipient-mode') && matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  else setTimeout(finish,document.body.classList.contains('recipient-mode')?780:2300);
  };
 })();
 </script><style id="mobile-gift-fix">
@@ -465,10 +465,10 @@ body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box{animation:se
 body:not(.recipient-mode) .gift-button:after{display:block;inset:-18px;background:radial-gradient(ellipse,#ffda8870,transparent 70%);animation:gift-button-glow 2.8s ease-in-out infinite}
 body:not(.recipient-mode) .gift-button .gift-star{animation:gift-twinkle 3s ease-in-out infinite}
 body:not(.recipient-mode) .gift-button .gift-star.b{animation-delay:1.2s}
-body:not(.recipient-mode) .gift-opening .gift-lid{animation:sender-lid-open 1.1s cubic-bezier(.22,.61,.36,1) forwards}
-body:not(.recipient-mode) .gift-opening .gift-box{animation:sender-box-light 1.1s ease-out forwards}
+body:not(.recipient-mode) .gift-opening .gift-lid{animation:sender-lid-open 2s cubic-bezier(.22,.61,.36,1) forwards}
+body:not(.recipient-mode) .gift-opening .gift-box{animation:sender-box-light 2s ease-out forwards}
 body:not(.recipient-mode) .gift-opening .gift-label{animation:gift-label-fade .65s ease forwards}
-body:not(.recipient-mode) .gift-opening:after{animation:sender-box-light 1.1s ease-out forwards}
+body:not(.recipient-mode) .gift-opening:after{animation:sender-box-light 2s ease-out forwards}
 @keyframes sender-gift-glow{0%,100%{box-shadow:inset 0 2px 8px #fff3,inset 0 -7px 12px #390b18a0,0 8px 20px #0009,0 0 20px #ffc97670}50%{box-shadow:inset 0 2px 8px #fff5,inset 0 -7px 12px #390b18a0,0 8px 20px #0009,0 0 34px 5px #ffc976a0}}
 @keyframes sender-lid-open{0%{transform:translate(0,0) rotate(0);opacity:1}30%{transform:translate(0,-18px) rotate(-5deg);opacity:1}75%,100%{transform:translate(-12px,-64px) rotate(-14deg);opacity:1}}
 @keyframes sender-box-light{0%{filter:brightness(1)}65%,100%{filter:brightness(1.35);box-shadow:0 0 55px 12px #ffe5a1aa}}
@@ -486,4 +486,15 @@ body:not(.recipient-mode) .gift-opening:after{animation:sender-box-light 1.1s ea
 @keyframes gift-price-out{to{opacity:0;transform:translateY(-8px);filter:blur(3px)}}
 @keyframes gift-price-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.sender-gift:not([hidden]) .gift-price-amount{animation:none;opacity:0}.sender-gift:not([hidden]) .gift-price-free{animation:none;opacity:1}}
+</style>
+
+<style id="visible-gift-opening">
+@media(prefers-reduced-motion:reduce){
+body:not(.recipient-mode) .gift-opening .gift-lid{animation:gift-lid-soft-open 1.2s ease forwards}
+.sender-gift:not([hidden]) .gift-price-amount{opacity:1;animation:gift-price-soft-out .6s ease 7s forwards}
+.sender-gift:not([hidden]) .gift-price-free{opacity:0;animation:gift-price-soft-in .6s ease 7.4s forwards}
+}
+@keyframes gift-lid-soft-open{to{transform:translateY(-24px);opacity:.65}}
+@keyframes gift-price-soft-out{to{opacity:0}}
+@keyframes gift-price-soft-in{to{opacity:1}}
 </style>
