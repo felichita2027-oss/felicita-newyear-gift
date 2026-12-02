@@ -139,7 +139,7 @@ async function preparePostcard(){
  const revision=++postcardRevision;
  postcardFile=null;shareFile=null;$('share-gift').disabled=true;$('save').disabled=true;
  try{
-  const [file,cover]=await Promise.all([createPostcardFile(),createShareCoverFile()]);
+  const [file,cover]=await Promise.all([createPostcardFile(),createShareCoverFile(),window.preparePersonalLink?.()]);
   if(revision!==postcardRevision)return;
   postcardFile=file;shareFile=cover;$('share-gift').disabled=false;$('save').disabled=false;$('status').textContent='';
  }catch(error){if(revision===postcardRevision)$('status').textContent='Не удалось подготовить открытку. Обновите страницу и попробуйте ещё раз.';console.error(error)}
@@ -357,16 +357,30 @@ window.addEventListener('load',preparePostcard);
     url.hash = ''; url.search = '';
     return url;
   }
+  let readyLink = null, readyKey = '';
+  const compactData = () => { const gift=data();return [gift.to,gift.from,gift.wish===defaultWish?'':gift.wish]; };
+  const encodeBytes = bytes => btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   function personalURL() {
-    const base = publicBase();
-    if (!base) return null;
-    const gift = data();
-    if (!gift.to && !gift.from && gift.wish === defaultWish) {
-      return new URL('card.html', base).href;
-    }
-    base.hash = 'gift=' + utf8ToBase64(JSON.stringify(gift));
-    return base.href;
+    const base=publicBase();if(!base)return null;
+    const values=compactData(),key=JSON.stringify(values);
+    if(readyLink&&readyKey===key)return readyLink;
+    if(values.every(value=>!value))return new URL('card.html',base).href;
+    const target=new URL('card.html',base);target.hash='p='+utf8ToBase64(key);return target.href;
   }
+  window.preparePersonalLink = async () => {
+    const base=publicBase();if(!base)return;
+    const values=compactData(),key=JSON.stringify(values);
+    let url=personalURL();
+    if(values.some(Boolean)&&typeof CompressionStream==='function'){
+      try{
+        const stream=new Blob([key]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+        const target=new URL('card.html',base);target.hash='z='+encodeBytes(bytes);
+        if(target.href.length<url.length)url=target.href;
+      }catch(_){}
+    }
+    if(JSON.stringify(compactData())===key){readyKey=key;readyLink=url;}
+  };
   function message() {
     return 'Для тебя — немного новогодней сказки и подарок. Открой живую открытку!';
   }
@@ -421,12 +435,25 @@ window.addEventListener('load',preparePostcard);
   el('close-share').addEventListener('click', () => fallback.close());
   document.querySelectorAll('[data-new-gift]').forEach(button => button.addEventListener('click', startOwnGift));
   fallback.addEventListener('click', event => { if (event.target === fallback) { const r = fallback.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) fallback.close(); } });
-  function loadRecipient() {
+  async function loadRecipient() {
     const params = new URLSearchParams(location.hash.slice(1));
-    if (!params.has('gift')) return;
+    if (!params.has('gift') && !params.has('p') && !params.has('z')) return;
     try {
       const encoded = params.get('gift');
-      const gift = encoded === '1' ? { v: 1, to: '', from: '', wish: defaultWish } : JSON.parse(fromBase64(encoded));
+      let gift;
+      if(params.has('p')||params.has('z')){
+        let text;
+        if(params.has('z')){
+          const value=params.get('z');if(!/^[\w-]+$/.test(value)||value.length>8000)throw new Error('Invalid link');
+          const bytes=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+          const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          const reader=stream.getReader();const chunks=[];let total=0;
+          while(true){const {value,done}=await reader.read();if(done)break;total+=value.length;if(total>10000){await reader.cancel();throw new Error('Invalid link');}chunks.push(value);}
+          text=await new Blob(chunks).text();
+        }else text=fromBase64(params.get('p'));
+        const values=JSON.parse(text);if(!Array.isArray(values)||values.length!==3)throw new Error('Invalid link');
+        gift={v:1,to:values[0],from:values[1],wish:values[2]===''?defaultWish:values[2]};
+      }else gift = encoded === '1' ? { v: 1, to: '', from: '', wish: defaultWish } : JSON.parse(fromBase64(encoded));
       if (!gift || gift.v !== 1) throw new Error('Invalid version');
       for (const [key, limit] of Object.entries(limits)) {
         if (typeof gift[key] !== 'string' || Array.from(gift[key]).length > limit) throw new Error('Invalid text');
@@ -458,6 +485,49 @@ window.openSenderGift=()=>{document.getElementById('compose').hidden=true;docume
 function closeSenderGift(focusEditor){document.getElementById('sender-gift').hidden=true;document.getElementById('compose').hidden=false;if(focusEditor){document.querySelector('.editor').scrollIntoView({block:'start'});document.getElementById('to').focus({preventScroll:true})}else{window.scrollTo(0,0);document.getElementById('open').focus({preventScroll:true})}}
 document.getElementById('sender-give').onclick=()=>closeSenderGift(true);
 document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
+</script><style id="interactive-postcard-style">.postcard-turn{display:none}
+.recipient-mode .postcard-turn{display:block!important;position:static!important;transform:none!important;order:0;margin:0 auto 12px;white-space:normal!important;font:15px Georgia,serif;background:#153f4b;color:#ffe3a0;border-radius:30px;padding:10px 18px}
+.recipient-mode .postcard-stage{width:100%;order:1;perspective:1400px}
+.recipient-mode .postcard-rotor{position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.2,1)}
+.recipient-mode .postcard-stage.is-reverse .postcard-rotor{transform:rotateY(180deg)}
+.recipient-mode .postcard-rotor>.magic-scene{backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.postcard-reverse{display:none}
+.recipient-mode .postcard-reverse{display:flex;position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;flex-direction:column;background:repeating-linear-gradient(15deg,#b39e6c06 0 1px,transparent 1px 5px),#faf6e9;color:#294c46;border:8px solid #ece3cf;border-radius:10px;padding:clamp(14px,5vw,27px);box-shadow:inset 0 0 0 1px #c9bfaa;overflow:auto;cursor:pointer}
+.postcard-postmark{display:flex;justify-content:space-between;gap:10px;align-items:center;font:11px/1.5 Georgia,serif;letter-spacing:1px}
+.postcard-stamp{border:3px double #9d9d81;padding:8px;text-align:center;transform:rotate(6deg);color:#8d2835;font-size:12px}
+.postcard-reverse h2{font:clamp(32px,8vw,46px)/1.1 HandScript,cursive;color:#8d2835;margin:24px 0 15px}
+.postcard-wish{font:clamp(23px,6vw,30px)/1.35 HandScript,cursive;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 20px}
+.postcard-address{margin-top:auto;padding-top:10px;border-top:1px solid #c9bfaa;font:16px/1.4 HandScript,cursive;overflow-wrap:anywhere;white-space:pre-wrap}
+.postcard-address small{font:12px Georgia,serif;color:#777e6d}
+.postcard-index{display:flex;gap:5px;margin-top:18px}.postcard-index span{border:1px dashed #a9ad99;border-top:3px solid #666f60;padding:1px 5px;font:italic 28px/1.2 Georgia,serif;color:#354a41}
+.postcard-index-label{font:9px Georgia,serif;letter-spacing:2px;margin-top:5px}
+.postcard-stage.is-reverse .magic-scene{pointer-events:none}.postcard-stage:not(.is-reverse) .postcard-reverse{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.recipient-mode .postcard-rotor{transition:transform .15s linear}}
+</style><script id="interactive-postcard-script">(()=>{
+ const scene=document.querySelector('.magic-scene'),cover=scene.closest('.cover');
+ const stage=document.createElement('div');stage.className='postcard-stage';
+ const rotor=document.createElement('div');rotor.className='postcard-rotor';
+ scene.before(stage);stage.append(rotor);rotor.append(scene);
+ const reverse=document.createElement('section');reverse.className='postcard-reverse';reverse.setAttribute('aria-label','Оборот открытки');
+ reverse.innerHTML='<div class="postcard-postmark"><span>НОВОГОДНЯЯ<br>ПОЧТА</span><span class="postcard-stamp">ФЕЛИЧИТА<br>2027</span></div><h2>С Новым годом!</h2><p class="postcard-wish"></p><div class="postcard-address"><small>Кому</small><div data-post-to></div><small>От кого</small><div data-post-from></div></div><div class="postcard-index" aria-label="Индекс 603000"><span>6</span><span>0</span><span>3</span><span>0</span><span>0</span><span>0</span></div><div class="postcard-index-label">ИНДЕКС</div>';
+ rotor.append(reverse);
+ const turn=document.createElement('button');turn.type='button';turn.className='postcard-turn';turn.setAttribute('aria-pressed','false');cover.prepend(turn);
+ function sync(){
+  const recipient=document.body.classList.contains('recipient-mode');
+  stage.style.display=recipient?'':'contents';rotor.style.display=recipient?'':'contents';
+  reverse.querySelector('.postcard-wish').textContent=document.getElementById('wish').value;
+  reverse.querySelector('[data-post-to]').textContent=document.getElementById('to').value.trim()||'Родным и близким';
+  reverse.querySelector('[data-post-from]').textContent=document.getElementById('from').value.trim()||'С теплом и заботой';
+  const back=stage.classList.contains('is-reverse');
+  turn.textContent=back?'Вернуть лицевую сторону ↻':'Перевернуть открытку · прочитать пожелание ↻';
+  turn.setAttribute('aria-pressed',String(back));reverse.setAttribute('aria-hidden',String(!back));
+  if(recipient)document.querySelector('.magic-controls>span').textContent='Коснитесь открытки — прочитайте пожелание';
+ }
+ function flip(){if(!document.body.classList.contains('recipient-mode'))return;stage.classList.toggle('is-reverse');sync()}
+ turn.addEventListener('click',flip);scene.addEventListener('click',flip);reverse.addEventListener('click',flip);
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('hashchange',()=>{stage.classList.remove('is-reverse');sync()});sync();
+})();
 </script></html>
 <style id="compact-letter-style">.letter .gift-short{font-size:19px;text-align:center;margin:0 auto 18px;max-width:30ch}.letter .benefit{border:1px solid #c9a865;border-radius:12px;padding:15px 18px;text-align:center;margin:16px 0}.letter .benefit h3{font-size:22px;margin:0 0 8px}.letter .benefit p{font-size:15px;line-height:1.4;margin:8px 0 0}.gift-value{display:block;color:#8d2835;font-size:24px}.letter .letter-share{margin-top:12px;padding-top:12px}.letter .letter-share .actions{margin-top:0}.letter .letter-share button{font-size:14px;padding:9px 12px;min-height:42px}@media(max-width:650px){header{padding:12px 10px 4px}main{padding-bottom:4px}.letter{padding:20px 18px;margin:10px auto}.letter h2{font-size:35px;margin:8px 0 12px}.letter .wish{font-size:23px;padding-left:14px}.letter #signature{font-size:22px;margin:13px auto 0}.letter .divider{margin:13px 0}.letter h3{font-size:21px;margin:16px 0 9px}.letter .gift-short{font-size:17px}.letter .benefit{padding:12px 13px;margin:12px 0}.letter .benefit h3{font-size:19px}.gift-value{font-size:21px}.letter .benefit p{font-size:13px}.letter .actions{gap:7px;margin-top:12px}.letter .actions button{padding:9px 10px;font-size:14px}.letter .letter-share{display:none}}</style><style id="mobile-separation-style">
 @media(max-width:650px){
