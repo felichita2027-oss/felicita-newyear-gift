@@ -703,17 +703,15 @@ body.recipient-mode .gift-button:not(.gift-opening) .gift-star{animation:gift-tw
 </style>
 
 <style id="unmissable-gift-blink">
-/* Strong, visible attention cue in both sender and recipient modes. */
-body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,
-body.recipient-mode .gift-button:not(.gift-opening) .gift-box{animation:unmissable-box-blink 1.05s ease-in-out infinite!important;will-change:filter,opacity,box-shadow}
-body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-label,
-body.recipient-mode .gift-button:not(.gift-opening) .gift-label{animation:unmissable-label-blink 1.05s ease-in-out infinite!important;will-change:filter,box-shadow}
-body:not(.recipient-mode) .gift-button:not(.gift-opening):after,
-body.recipient-mode .gift-button:not(.gift-opening):after{animation:unmissable-halo-blink 1.05s ease-in-out infinite!important;will-change:opacity,transform}
-@keyframes unmissable-box-blink{0%,100%{filter:brightness(.82);box-shadow:inset 0 2px 8px #fff3,inset 0 -7px 12px #390b18a0,0 8px 20px #0009,0 0 14px 1px #ffb94f66}50%{filter:brightness(1.6);box-shadow:inset 0 2px 10px #fff9,inset 0 -7px 12px #390b18a0,0 8px 20px #0009,0 0 52px 14px #ffe18bd9}}
-@keyframes unmissable-label-blink{0%,100%{filter:brightness(.9);box-shadow:0 0 5px #ffd66c66}50%{filter:brightness(1.35);box-shadow:0 0 28px 8px #ffe199f2}}
-@keyframes unmissable-halo-blink{0%,100%{opacity:.3;transform:scale(.88)}50%{opacity:1;transform:scale(1.16)}}
-@media(prefers-reduced-motion:reduce){body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-box,body.recipient-mode .gift-button:not(.gift-opening) .gift-box,body:not(.recipient-mode) .gift-button:not(.gift-opening) .gift-label,body.recipient-mode .gift-button:not(.gift-opening) .gift-label,body:not(.recipient-mode) .gift-button:not(.gift-opening):after,body.recipient-mode .gift-button:not(.gift-opening):after{animation:none!important;filter:brightness(1.35) drop-shadow(0 0 15px #ffce77cc)}}
+/* Animate the complete interactive gift; brightness-only fades in reduced mode. */
+body .cover #open.gift-button:not(.gift-opening){animation:whole-gift-beacon 1.8s ease-in-out infinite!important;animation-play-state:running!important;will-change:opacity,filter}
+body .gift-button:not(.gift-opening) .gift-box,
+body .gift-button:not(.gift-opening) .gift-label,
+body .gift-button:not(.gift-opening):after{animation:none!important}
+@keyframes whole-gift-beacon{0%,100%{opacity:.55;filter:brightness(.85) drop-shadow(0 0 3px #ffd47955)}50%{opacity:1;filter:brightness(1.2) drop-shadow(0 0 22px #ffda7c)}}
+.magic-scene .art-gift-beacon{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none!important;z-index:1;clip-path:polygon(10% 100%,10% 96%,12% 94.5%,12.5% 93.3%,15% 93.5%,17% 92.7%,20% 93.5%,23% 93%,26% 94%,26% 95%,29% 96%,29% 100%);filter:brightness(1.85) saturate(1.15);animation:painted-gift-beacon 1.8s ease-in-out infinite;will-change:opacity}
+@keyframes painted-gift-beacon{0%,100%{opacity:0}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){body .cover #open.gift-button:not(.gift-opening){animation:calm-gift-beacon 3.6s ease-in-out infinite!important}.magic-scene .art-gift-beacon{animation-duration:3.6s;filter:brightness(1.45)}@keyframes calm-gift-beacon{0%,100%{opacity:.72;filter:brightness(1)}50%{opacity:1;filter:brightness(1.12)}}}
 </style>
 
 <style id="recipient-clean-intro">
@@ -722,3 +720,9 @@ body.recipient-mode .intro > .nostalgia-lead{display:none!important}
 body.recipient-mode .intro{border:0;background:none;box-shadow:none;padding:0}
 body.recipient-mode .intro h1{border-top:0;padding-top:0}
 </style>
+
+<script id="painted-gift-beacon-script">(()=>{
+const art=document.getElementById('art'),scene=art.closest('.magic-scene');
+if(!scene||scene.querySelector('.art-gift-beacon'))return;
+const light=document.createElement('img');light.src=art.currentSrc||art.src;light.alt='';light.setAttribute('aria-hidden','true');light.className='art-gift-beacon';scene.append(light);
+})();</script>
