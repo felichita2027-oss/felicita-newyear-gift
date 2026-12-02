@@ -486,13 +486,13 @@ function closeSenderGift(focusEditor){document.getElementById('sender-gift').hid
 document.getElementById('sender-give').onclick=()=>closeSenderGift(true);
 document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
 </script><style id="interactive-postcard-style">.postcard-turn{display:none}
-.recipient-mode .postcard-turn{display:block!important;position:static!important;transform:none!important;order:0;margin:0 auto 12px;white-space:normal!important;font:15px Georgia,serif;background:#153f4b;color:#ffe3a0;border-radius:30px;padding:10px 18px}
-.recipient-mode .postcard-stage{width:100%;order:1;perspective:1400px}
-.recipient-mode .postcard-rotor{position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.2,1)}
-.recipient-mode .postcard-stage.is-reverse .postcard-rotor{transform:rotateY(180deg)}
-.recipient-mode .postcard-rotor>.magic-scene{backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.postcard-turn{display:block!important;position:static!important;transform:none!important;order:0;margin:0 auto 12px;white-space:normal!important;font:15px Georgia,serif;background:#153f4b;color:#ffe3a0;border-radius:30px;padding:10px 18px}
+.postcard-stage{width:100%;order:1;perspective:1400px}
+.postcard-rotor{position:relative;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.7,.2,1)}
+.postcard-stage.is-reverse .postcard-rotor{transform:rotateY(180deg)}
+.postcard-rotor>.magic-scene{backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
 .postcard-reverse{display:none}
-.recipient-mode .postcard-reverse{display:flex;position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;flex-direction:column;background:repeating-linear-gradient(15deg,#b39e6c06 0 1px,transparent 1px 5px),#faf6e9;color:#294c46;border:8px solid #ece3cf;border-radius:10px;padding:clamp(14px,5vw,27px);box-shadow:inset 0 0 0 1px #c9bfaa;overflow:auto;cursor:pointer}
+.postcard-reverse{display:flex;position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;flex-direction:column;background:repeating-linear-gradient(15deg,#b39e6c06 0 1px,transparent 1px 5px),#faf6e9;color:#294c46;border:8px solid #ece3cf;border-radius:10px;padding:clamp(14px,5vw,27px);box-shadow:inset 0 0 0 1px #c9bfaa;overflow:auto;cursor:pointer}
 .postcard-postmark{display:flex;justify-content:space-between;gap:10px;align-items:center;font:11px/1.5 Georgia,serif;letter-spacing:1px}
 .postcard-stamp{border:3px double #9d9d81;padding:8px;text-align:center;transform:rotate(6deg);color:#8d2835;font-size:12px}
 .postcard-reverse h2{font:clamp(32px,8vw,46px)/1.1 HandScript,cursive;color:#8d2835;margin:24px 0 15px}
@@ -502,7 +502,7 @@ document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
 .postcard-index{display:flex;gap:5px;margin-top:18px}.postcard-index span{border:1px dashed #a9ad99;border-top:3px solid #666f60;padding:1px 5px;font:italic 28px/1.2 Georgia,serif;color:#354a41}
 .postcard-index-label{font:9px Georgia,serif;letter-spacing:2px;margin-top:5px}
 .postcard-stage.is-reverse .magic-scene{pointer-events:none}.postcard-stage:not(.is-reverse) .postcard-reverse{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.recipient-mode .postcard-rotor{transition:transform .15s linear}}
+@media(prefers-reduced-motion:reduce){.postcard-rotor{transition:transform .15s linear}}
 </style><script id="interactive-postcard-script">(()=>{
  const scene=document.querySelector('.magic-scene'),cover=scene.closest('.cover');
  const stage=document.createElement('div');stage.className='postcard-stage';
@@ -514,17 +514,18 @@ document.getElementById('sender-return').onclick=()=>closeSenderGift(false);
  const turn=document.createElement('button');turn.type='button';turn.className='postcard-turn';turn.setAttribute('aria-pressed','false');cover.prepend(turn);
  function sync(){
   const recipient=document.body.classList.contains('recipient-mode');
-  stage.style.display=recipient?'':'contents';rotor.style.display=recipient?'':'contents';
+  stage.style.display='';rotor.style.display='';
   reverse.querySelector('.postcard-wish').textContent=document.getElementById('wish').value;
   reverse.querySelector('[data-post-to]').textContent=document.getElementById('to').value.trim()||'Родным и близким';
   reverse.querySelector('[data-post-from]').textContent=document.getElementById('from').value.trim()||'С теплом и заботой';
   const back=stage.classList.contains('is-reverse');
   turn.textContent=back?'Вернуть лицевую сторону ↻':'Перевернуть открытку · прочитать пожелание ↻';
   turn.setAttribute('aria-pressed',String(back));reverse.setAttribute('aria-hidden',String(!back));
-  if(recipient)document.querySelector('.magic-controls>span').textContent='Коснитесь открытки — прочитайте пожелание';
+  document.querySelector('.magic-controls>span').textContent='Коснитесь открытки — прочитайте пожелание';
  }
- function flip(){if(!document.body.classList.contains('recipient-mode'))return;stage.classList.toggle('is-reverse');sync()}
+ function flip(){stage.classList.toggle('is-reverse');sync()}
  turn.addEventListener('click',flip);scene.addEventListener('click',flip);reverse.addEventListener('click',flip);
+ for(const id of ['to','from','wish'])document.getElementById(id).addEventListener('input',sync);
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('hashchange',()=>{stage.classList.remove('is-reverse');sync()});sync();
 })();
